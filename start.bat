@@ -43,8 +43,8 @@ if not exist "frontend\node_modules" (
   popd
 )
 
-start "AI Office API" cmd /k "cd /d "%~dp0" && call .venv\Scripts\activate.bat && uvicorn backend.app.main:app --host 127.0.0.1 --port 8000"
-start "AI Office Web" cmd /k "cd /d "%~dp0frontend" && npm run dev"
+start "AI Office API" /D "%~dp0" cmd /k "call .venv\Scripts\activate.bat && uvicorn backend.app.main:app --host 127.0.0.1 --port 8000"
+start "AI Office Web" /D "%~dp0frontend" cmd /k "npm run dev"
 echo.
 echo AI Office is starting. The browser will open in a few seconds.
 echo Make sure Ollama is running and the configured model is installed.
