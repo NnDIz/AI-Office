@@ -6,11 +6,11 @@ def test_download_filename_keeps_readable_unicode_title():
 
 
 def test_download_filename_removes_path_and_header_control_characters():
-    filename = safe_download_filename('../../report\\r\\nContent-Disposition: bad')
+    filename = safe_download_filename('../../report\r\nContent-Disposition: bad')
     assert "/" not in filename
     assert "\\" not in filename
-    assert "\\r" not in filename
-    assert "\\n" not in filename
+    assert "\r" not in filename
+    assert "\n" not in filename
     assert ":" not in filename
     assert filename.endswith(".docx")
 
