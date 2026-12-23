@@ -57,7 +57,8 @@ async def generate_docx(request: DocumentRequest):
         raise HTTPException(status_code=502, detail=str(exc)) from exc
     except OSError as exc:
         raise HTTPException(status_code=500, detail="Не удалось сохранить DOCX на диск.") from exc
-    safe_title = re.sub(r'[\\\\/:*?"<>|\\x00-\\x1f]+', "_", request.title[:80]).strip(" .")
+    safe_title = re.sub(r'[<>:"/\\\\|?*]', "_", request.title[:80])
+    safe_title = re.sub(r"[\\x00-\\x1f]", "", safe_title).strip(" ._")
     filename = f"{safe_title or 'document'}.docx"
     return FileResponse(
         path,
