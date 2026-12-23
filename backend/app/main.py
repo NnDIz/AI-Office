@@ -18,10 +18,9 @@ from backend.app.services.ollama_service import (
 )
 
 def safe_download_filename(title: str) -> str:
-    cleaned = re.sub(r'[\\x00-\\x1f\\x7f/\\\\:*?"<>|]+', "_", str(title))
-    cleaned = re.sub(r"\\s+", " ", cleaned).strip(" .")
+    cleaned = re.sub(r'[\x00-\x1f\x7f/\\:*?"<>|]+', "_", str(title))
+    cleaned = re.sub(r"\s+", " ", cleaned).strip(" .")
     return f"{(cleaned[:80] or 'document')}.docx"
-
 
 app = FastAPI(title="AI Office API", version="0.1.0", description="Локальная генерация офисных документов")
 app.add_middleware(
