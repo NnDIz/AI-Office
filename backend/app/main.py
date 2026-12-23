@@ -17,6 +17,12 @@ from backend.app.services.ollama_service import (
     generate_document_content,
 )
 
+def safe_download_filename(title: str) -> str:
+    cleaned = re.sub(r'[\\x00-\\x1f\\x7f/\\\\:*?"<>|]+', "_", str(title))
+    cleaned = re.sub(r"\\s+", " ", cleaned).strip(" .")
+    return f"{(cleaned[:80] or 'document')}.docx"
+
+
 app = FastAPI(title="AI Office API", version="0.1.0", description="Локальная генерация офисных документов")
 app.add_middleware(
     CORSMiddleware,
@@ -57,12 +63,9 @@ async def generate_docx(request: DocumentRequest):
         raise HTTPException(status_code=502, detail=str(exc)) from exc
     except OSError as exc:
         raise HTTPException(status_code=500, detail="Не удалось сохранить DOCX на диск.") from exc
-    safe_title = re.sub(r'[<>:"/\\\\|?*]', "_", request.title[:80])
-    safe_title = re.sub(r"[\x00-\x1f]", "", safe_title).strip(" ._")
-    filename = f"{safe_title or 'document'}.docx"
     return FileResponse(
         path,
         media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-        filename=filename,
+        filename=safe_download_filename(request.title),
         background=BackgroundTask(path.unlink, missing_ok=True),
     )
