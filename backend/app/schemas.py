@@ -21,6 +21,13 @@ class DocumentSection(BaseModel):
     paragraphs: list[str] = Field(default_factory=list, max_length=30)
     bullets: list[str] = Field(default_factory=list, max_length=30)
 
+    @field_validator("paragraphs", "bullets")
+    @classmethod
+    def limit_generated_text(cls, values: list[str]) -> list[str]:
+        if any(len(value) > 8_000 for value in values):
+            raise ValueError("Generated text items must not exceed 8000 characters")
+        return values
+
 
 class GeneratedContent(BaseModel):
     title: str = Field(min_length=1, max_length=160)
