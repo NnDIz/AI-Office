@@ -1,4 +1,5 @@
 from pathlib import Path
+import re
 
 import httpx
 from fastapi import FastAPI, HTTPException
@@ -13,6 +14,12 @@ from backend.app.services.ollama_service import (
     ModelUnavailableError,
     generate_document_content,
 )
+
+def safe_download_filename(title: str) -> str:
+    cleaned = re.sub(r'[\\x00-\\x1f\\x7f/\\\\:*?"<>|]+', "_", str(title))
+    cleaned = re.sub(r"\\s+", " ", cleaned).strip(" .")
+    return f"{(cleaned[:80] or 'document')}.docx"
+
 
 app = FastAPI(title="AI Office API", version="0.1.0", description="Локальная генерация офисных документов")
 app.add_middleware(
@@ -57,5 +64,5 @@ async def generate_docx(request: DocumentRequest):
     return FileResponse(
         path,
         media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-        filename=f"{request.title[:80]}.docx",
+        filename=safe_download_filename(request.title),
     )
