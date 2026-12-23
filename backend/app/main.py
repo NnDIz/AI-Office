@@ -1,4 +1,7 @@
 from pathlib import Path
+import re
+
+from starlette.background import BackgroundTask
 
 import httpx
 from fastapi import FastAPI, HTTPException
@@ -54,8 +57,11 @@ async def generate_docx(request: DocumentRequest):
         raise HTTPException(status_code=502, detail=str(exc)) from exc
     except OSError as exc:
         raise HTTPException(status_code=500, detail="Не удалось сохранить DOCX на диск.") from exc
+    safe_title = re.sub(r'[\\\\/:*?"<>|\\x00-\\x1f]+', "_", request.title[:80]).strip(" .")
+    filename = f"{safe_title or 'document'}.docx"
     return FileResponse(
         path,
         media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-        filename=f"{request.title[:80]}.docx",
+        filename=filename,
+        background=BackgroundTask(path.unlink, missing_ok=True),
     )
